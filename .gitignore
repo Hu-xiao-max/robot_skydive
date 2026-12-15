@@ -1,0 +1,21 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+
+# Robot models are fetched by run.sh (MuJoCo Menagerie), not vendored
+third_party/
+
+# Recordings and other large media
+*.mov
+*.mp4
+*.mkv
+*.webm
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+
+# Local tool settings
+.claude/

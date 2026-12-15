@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dual-Arm Dexterous Piano Robot · MuJoCo</title>
+<style>
+  :root {
+    --bg: #0d1017; --panel: #161b26; --panel-2: #1d2432; --line: #2b3446;
+    --text: #e9edf5; --muted: #93a0b6; --L: #4cc2ff; --R: #ffb04c; --warn: #ff6b6b; --ok: #5fd38a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); }
+  body { font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+  button, input { font: inherit; color: inherit; }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+
+  header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 7px 14px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  header h1 { font-size: 15px; margin: 0; font-weight: 650; white-space: nowrap; }
+  header h1 small { color: var(--muted); font-weight: 400; margin-left: 8px; }
+  .spacer { flex: 1; }
+  .pill { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel-2); white-space: nowrap; }
+  .pill.ok { color: var(--ok); border-color: #2c5a3f; } .pill.off { color: var(--warn); border-color: #6a3030; }
+  #audio-pill { cursor: pointer; }
+  .hctl { display: flex; align-items: center; gap: 6px; color: var(--muted); white-space: nowrap; }
+  .hctl input[type=range] { width: 80px; accent-color: var(--ok); }
+
+  button { background: #232b3b; border: 1px solid #38445c; border-radius: 7px; padding: 0 9px; min-height: 28px; cursor: pointer; white-space: nowrap; transition: background .08s, transform .05s; }
+  button:hover { background: #2c3650; }
+  button:active { transform: translateY(1px); background: #354160; }
+  button:focus-visible, input:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+  .seg { display: inline-flex; }
+  .seg button { border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 7px 0 0 7px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 7px 7px 0; }
+  button.on { background: #e9edf5; color: #10141c; border-color: #e9edf5; font-weight: 650; }
+
+  main { display: grid; gap: 10px; padding: 10px 14px 14px; grid-template-columns: minmax(0, 1.52fr) minmax(0, 1fr); max-width: 1560px; margin: 0 auto; align-items: start; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+  .col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  h3 { margin: 0; font-size: 12px; color: var(--muted); font-weight: 600; }
+
+  /* cameras */
+  #cam-card { padding: 8px; }
+  #cam-tabs { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; margin-bottom: 6px; }
+  #cam-tabs .lab { color: var(--muted); margin-right: 2px; }
+  #free-ctl { display: none; gap: 4px; margin-left: auto; align-items: center; }
+  #free-ctl.show { display: inline-flex; }
+  #free-ctl button { min-width: 28px; padding: 0 6px; }
+  #view-wrap { position: relative; background: #000; border-radius: 6px; overflow: hidden; aspect-ratio: 16 / 9; }
+  #view { display: block; width: 100%; height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; }
+  #view-label { position: absolute; left: 8px; top: 6px; background: rgba(0,0,0,.55); padding: 1px 8px; border-radius: 5px; font-size: 12px; pointer-events: none; }
+  #thumbs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .thumb { padding: 5px; cursor: pointer; }
+  .thumb img { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 5px; }
+  .thumb div { color: var(--muted); font-size: 12px; margin-top: 3px; text-align: center; }
+  .thumb:hover { border-color: #55627f; }
+
+  /* steps */
+  #steps { padding: 8px 10px; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+  #steps .grp { display: flex; align-items: center; gap: 6px; }
+  #steps .lab { color: var(--muted); }
+  #steps .seg button { min-height: 26px; padding: 0 7px; font-size: 12px; }
+
+  /* arms */
+  #arms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .arm { padding: 8px 9px 9px; border-top: 3px solid; min-width: 0; }
+  #arm-L { border-top-color: var(--L); } #arm-R { border-top-color: var(--R); }
+  .arm-head { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+  .arm-head h2 { margin: 0; font-size: 14px; white-space: nowrap; }
+  #arm-L h2 { color: var(--L); } #arm-R h2 { color: var(--R); }
+  .arm-head .st { margin-left: auto; font-size: 11px; padding: 0 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--ok); }
+  .arm-head .st.moving { color: var(--R); }
+  .pose { font-size: 11px; line-height: 1.45; background: #0f131b; border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; margin-bottom: 6px; white-space: nowrap; overflow: hidden; }
+  .pose i { color: var(--muted); font-style: normal; }
+  .sub { color: var(--muted); font-size: 11px; margin: 0 0 3px; }
+  .jog { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-bottom: 6px; }
+  .jog button { padding: 0 2px; min-height: 28px; font-size: 12px; }
+  .jog button b { font-weight: 700; } .jog button span { color: var(--muted); margin-left: 3px; font-size: 11px; }
+  .fingers { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto; gap: 3px 3px; align-items: center; margin-bottom: 6px; }
+  .fingers .fn { font-size: 12px; white-space: nowrap; }
+  .fingers .fk { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fingers .fk b { color: var(--text); }
+  .fingers button { min-height: 25px; padding: 0 5px; font-size: 12px; }
+  .fingers button.tap { color: #10141c; font-weight: 700; border-color: transparent; }
+  #arm-L button.tap { background: var(--L); } #arm-R button.tap { background: var(--R); }
+  .fingers button.tap:hover { filter: brightness(1.12); }
+  .presets { display: flex; gap: 4px; flex-wrap: wrap; }
+  .presets button { flex: 1; padding: 0 4px; font-size: 12px; min-height: 26px; }
+
+  /* log */
+  #log-card { padding: 8px 10px; display: flex; flex-direction: column; gap: 5px; min-height: 0; }
+  #log-card h3 { display: flex; align-items: center; }
+  #log-card h3 button { margin-left: auto; min-height: 20px; font-size: 11px; padding: 0 8px; }
+  #notes { display: flex; flex-wrap: wrap; gap: 4px; min-height: 22px; max-height: 46px; overflow: hidden; }
+  #notes:empty::before { content: "No key has sounded yet"; color: var(--muted); }
+  .chip { padding: 0 6px; border-radius: 5px; font-weight: 700; font-size: 12px; color: #10141c; background: #7fe0a0; }
+  #log { height: 92px; overflow: auto; margin: 0; padding: 5px 8px; list-style: none; background: #0f131b; border: 1px solid var(--line); border-radius: 7px; font: 11.5px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  #log li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #log .t { color: #66718a; margin-right: 6px; } #log .on { color: #7fe0a0; } #log .warn { color: var(--warn); } #log .sys { color: var(--muted); }
+
+  /* joints + api */
+  .wide { grid-column: 1 / -1; padding: 8px 12px 12px; }
+  .wide summary { cursor: pointer; font-weight: 650; padding: 2px 0; }
+  .wide summary small { color: var(--muted); font-weight: 400; margin-left: 8px; }
+  #joints { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 8px; }
+  .jgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 12px; }
+  .jgrid label { display: flex; flex-direction: column; font-size: 11.5px; color: var(--muted); }
+  .jgrid label b { color: var(--text); font-weight: 600; }
+  .jgrid input { width: 100%; accent-color: #9fb3d9; margin: 2px 0 0; }
+  .api { color: var(--muted); font-size: 12px; line-height: 1.75; margin-top: 6px; }
+  .api code { color: var(--text); background: #0f131b; padding: 1px 5px; border-radius: 4px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11.5px; }
+  #toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: #5a1f1f; border: 1px solid #a04444; color: #fff; padding: 6px 14px; border-radius: 8px; display: none; z-index: 10; }
+
+  @media (max-width: 1020px) { main { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Dual-Arm Dexterous Piano Robot<small>MuJoCo · UR10e ×2 + Shadow Dexterous Hand ×2 · 88 keys</small></h1>
+  <span id="audio-pill" class="pill off" role="button" tabindex="0" aria-label="Audio status, click to enable audio">🔇 Sound off · click to enable</span>
+  <span class="spacer"></span>
+  <span id="sim-pill" class="pill off mono" aria-label="Simulation status">disconnected</span>
+  <label class="hctl">Volume <input id="volume" type="range" min="0" max="100" value="80" aria-label="Volume"></label>
+  <button id="reset" aria-label="Reset the simulation to its initial state">Reset sim</button>
+</header>
+
+<main>
+  <div class="col">
+    <section id="cam-card" class="card" aria-label="Camera view">
+      <div id="cam-tabs">
+        <span class="lab">Camera</span>
+        <span class="seg" id="cam-seg" role="group" aria-label="Select camera"></span>
+        <span id="free-ctl" aria-label="Free camera controls">
+          <button id="free-left" aria-label="Free camera: orbit left">⟲</button>
+          <button id="free-right" aria-label="Free camera: orbit right">⟳</button>
+          <button id="free-up" aria-label="Free camera: tilt up">↑</button>
+          <button id="free-down" aria-label="Free camera: tilt down">↓</button>
+          <button id="free-in" aria-label="Free camera: zoom in">+</button>
+          <button id="free-out" aria-label="Free camera: zoom out">−</button>
+        </span>
+      </div>
+      <div id="view-wrap">
+        <img id="view" alt="Live camera image from the simulation" draggable="false">
+        <div id="view-label"></div>
+      </div>
+    </section>
+    <div id="thumbs"></div>
+  </div>
+
+  <div class="col">
+    <section id="steps" class="card" aria-label="Step sizes">
+      <div class="grp"><span class="lab">Move step</span>
+        <span class="seg" id="lin-seg" role="group" aria-label="Translation step">
+          <button data-v="0.001" aria-label="Translation step 1 mm">1mm</button>
+          <button data-v="0.005" aria-label="Translation step 5 mm">5mm</button>
+          <button data-v="0.0235" class="on" aria-label="Translation step 23.5 mm, one white key">1 key 23.5mm</button>
+          <button data-v="0.1645" aria-label="Translation step 164.5 mm, one octave">octave 164.5mm</button>
+        </span></div>
+      <div class="grp"><span class="lab">Rotate step</span>
+        <span class="seg" id="rot-seg" role="group" aria-label="Rotation step">
+          <button data-v="1" aria-label="Rotation step 1 degree">1°</button>
+          <button data-v="5" class="on" aria-label="Rotation step 5 degrees">5°</button>
+          <button data-v="15" aria-label="Rotation step 15 degrees">15°</button>
+        </span></div>
+      <div class="grp"><span class="lab">Tap length</span>
+        <span class="seg" id="tap-seg" role="group" aria-label="Tap duration">
+          <button data-v="150" aria-label="Tap duration 150 ms">0.15s</button>
+          <button data-v="300" class="on" aria-label="Tap duration 300 ms">0.3s</button>
+          <button data-v="700" aria-label="Tap duration 700 ms">0.7s</button>
+        </span></div>
+    </section>
+    <div id="arms"></div>
+    <section id="log-card" class="card" aria-label="Notes sounded and event log">
+      <h3>Keys sounded (newest on the right)<button id="clear-log" aria-label="Clear notes and log">Clear</button></h3>
+      <div id="notes"></div>
+      <ul id="log"></ul>
+    </section>
+  </div>
+
+  <details class="card wide" id="joints-card">
+    <summary>Hand joint control<small>target angle (rad) for each of the 20 actuators per hand; drives the Shadow Hand position servos directly</small></summary>
+    <div id="joints"></div>
+  </details>
+
+  <details class="card wide" open>
+    <summary>HTTP API<small>every button on this page sends one of these requests</small></summary>
+    <div class="api">
+      <b>Cameras</b> &nbsp;<code>GET /camera/{overview|top|front|wrist_L|wrist_R|track_L|track_R|free}.jpg?w=960&amp;h=540</code> &nbsp;(<code>.mjpg</code> for a video stream) &nbsp;<code>POST /api/camera/free {"azimuth","elevation","distance","lookat":[x,y,z]}</code><br>
+      <b>End-effector motion</b> &nbsp;<code>POST /api/arm/{L|R}/move {"dx","dy","dz"}</code> (metres, relative) or <code>{"x","y","z"}</code> (absolute); orientation <code>{"drx","dry","drz"}</code> / <code>{"rx","ry","rz"}</code> (degrees); optional <code>"speed"</code> (m/s) and <code>"wait": true</code> &nbsp;<code>POST /api/arm/{L|R}/home</code> &nbsp;<code>/stop</code><br>
+      <b>Dexterous hand</b> &nbsp;<code>POST /api/hand/{L|R}/joints {"targets": {"FFJ3": 0.4, ...}}</code> (radians) &nbsp;<code>POST /api/hand/{L|R}/finger {"finger": "index", "action": "press"|"release"|"lift"|"tap", "duration_ms": 300, "wait": true}</code> (with <code>wait</code> the call returns once the finger is back up, so it is safe to move the hand) or <code>{"finger", "flex": -1…1.3}</code> &nbsp;<code>POST /api/hand/{L|R}/preset {"name": "ready"|"open"|"fist"}</code><br>
+      <b>State</b> &nbsp;<code>GET /api/state</code> (end-effector poses, joint angles, fingertip positions, key under each fingertip, keys held down) &nbsp;<code>GET /api/info</code> (frames, position and frequency of all 88 keys, joint ranges) &nbsp;<code>GET /api/events</code> (SSE: key_on / key_off) &nbsp;<code>POST /api/reset</code><br>
+      Frame: <b>+X</b> toward the treble (right), <b>+Y</b> toward the back of the keys (forward), <b>+Z</b> up. The end effector is the palm frame; with Rx = Ry = Rz = 0 the palm faces down and the fingers point along +Y.
+    </div>
+  </details>
+</main>
+<div id="toast" role="alert"></div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const SIDES = ['L', 'R'];
+const SIDE_EN = { L: 'Left', R: 'Right' };
+const FINGERS = [['thumb', '1 Thumb'], ['index', '2 Index'], ['middle', '3 Middle'], ['ring', '4 Ring'], ['pinky', '5 Pinky']];
+const CAMS = [['overview', 'Overview'], ['top', 'Top'], ['front', 'Front'], ['wrist_L', 'L wrist'], ['wrist_R', 'R wrist'],
+              ['track_L', 'L hand top'], ['track_R', 'R hand top'], ['free', 'Free']];
+const CAM_LABEL = Object.fromEntries(CAMS);
+const HAND_JOINTS = ['WRJ2', 'WRJ1', 'THJ5', 'THJ4', 'THJ3', 'THJ2', 'THJ1', 'FFJ4', 'FFJ3', 'FFJ0', 'MFJ4', 'MFJ3', 'MFJ0',
+                     'RFJ4', 'RFJ3', 'RFJ0', 'LFJ5', 'LFJ4', 'LFJ3', 'LFJ0'];
+
+/* ================= audio: synthesised piano, pitch = 440 * 2^((midi-69)/12) ================= */
+const Synth = (() => {
+  let ctx = null, master = null, noiseBuf = null, volume = 0.8;
+  const voices = new Map(), waves = new Map();
+  const LOW = 21, HIGH = 108;
+  const freqOf = m => 440 * Math.pow(2, (m - 69) / 12);
+  function init() {
+    if (ctx) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    ctx = new AC({ latencyHint: 'interactive' });
+    master = ctx.createGain(); master.gain.value = volume;
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -16; comp.ratio.value = 4; comp.attack.value = 0.003; comp.release.value = 0.25;
+    master.connect(comp); comp.connect(ctx.destination);
+    const len = Math.floor(ctx.sampleRate * 0.04);
+    noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
+    ctx.onstatechange = pill; pill();
+  }
+  function unlock() { init(); if (ctx && ctx.state !== 'running') ctx.resume().then(pill, () => {}); }
+  function pill() {
+    const on = !!ctx && ctx.state === 'running', el = $('audio-pill');
+    el.className = 'pill ' + (on ? 'ok' : 'off');
+    el.textContent = on ? '🔊 Sound on' : '🔇 Sound off · click to enable';
+    el.dataset.state = ctx ? ctx.state : 'none';
+  }
+  function waveFor(midi) {
+    const f = freqOf(midi), n = Math.max(2, Math.min(24, Math.floor(15000 / f)));
+    const k = (midi - LOW) / (HIGH - LOW), p = 1.0 + 1.0 * k, key = n + ':' + p.toFixed(2);
+    if (waves.has(key)) return waves.get(key);
+    const re = new Float32Array(n + 1), im = new Float32Array(n + 1);
+    for (let h = 1; h <= n; h++) im[h] = (0.35 + 0.65 * Math.abs(Math.sin(h * Math.PI / 8.3))) / Math.pow(h, p);
+    const w = ctx.createPeriodicWave(re, im);
+    waves.set(key, w);
+    return w;
+  }
+  function noteOn(midi, vel) {
+    init();
+    if (!ctx || ctx.state !== 'running') return;
+    if (voices.has(midi)) noteOff(midi);
+    const t = ctx.currentTime, f = freqOf(midi), k = (midi - LOW) / (HIGH - LOW);
+    const out = ctx.createGain(); out.gain.value = 0;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.4;
+    const bright = 0.5 + 0.7 * vel;
+    lp.frequency.setValueAtTime(Math.min(16000, (f * (11 - 5 * k) + 900) * bright), t);
+    lp.frequency.setTargetAtTime(Math.min(12000, f * 3 + 350), t + 0.01, 0.2 + 0.5 * (1 - k));
+    const wave = waveFor(midi), spread = Math.min(2, 600 / f);
+    const oscs = [-spread, 0, spread].map(cents => {
+      const o = ctx.createOscillator();
+      o.setPeriodicWave(wave); o.frequency.value = f; o.detune.value = cents;
+      o.connect(lp); o.start(t);
+      return o;
+    });
+    lp.connect(out); out.connect(master);
+    const peak = (0.12 + 0.9 * vel * vel) * (0.36 - 0.1 * k), tau = 3.0 - 2.3 * k;
+    out.gain.setValueAtTime(0, t);
+    out.gain.linearRampToValueAtTime(peak, t + 0.004);
+    out.gain.setTargetAtTime(peak * 0.5, t + 0.004, 0.08);
+    out.gain.setTargetAtTime(0, t + 0.28, tau);
+    const ns = ctx.createBufferSource(); ns.buffer = noiseBuf;
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = Math.min(6000, f * 2.5 + 300); bp.Q.value = 0.8;
+    const ng = ctx.createGain(); ng.gain.value = 0.22 * vel;
+    ns.connect(bp); bp.connect(ng); ng.connect(master); ns.start(t);
+    voices.set(midi, { oscs, out, lp, t0: t });
+  }
+  function noteOff(midi) {
+    const v = voices.get(midi);
+    if (!v || !ctx) return;
+    voices.delete(midi);
+    const t = Math.max(ctx.currentTime, v.t0 + 0.03);
+    v.out.gain.cancelScheduledValues(t);
+    v.out.gain.setTargetAtTime(0, t, 0.06);
+    v.oscs.forEach(o => o.stop(t + 0.6));
+    v.oscs[0].onended = () => { try { v.out.disconnect(); v.lp.disconnect(); } catch (e) {} };
+  }
+  function allOff() { [...voices.keys()].forEach(noteOff); }
+  function setVolume(x) { volume = x; if (master) master.gain.setTargetAtTime(x, ctx.currentTime, 0.02); }
+  return { noteOn, noteOff, allOff, unlock, setVolume };
+})();
+
+/* ================= helpers ================= */
+let toastTimer = 0;
+function toast(msg) {
+  const el = $('toast');
+  el.textContent = msg; el.style.display = 'block';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3500);
+}
+async function post(path, body) {
+  try {
+    const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+    const j = await r.json();
+    if (!j.ok) { toast('Request failed: ' + j.error); log('⚠ ' + path + ' → ' + j.error, 'warn'); }
+    return j;
+  } catch (e) { toast('Cannot reach the simulation server'); return { ok: false }; }
+}
+const logEl = $('log');
+let simTime = 0;
+function log(text, cls = 'sys', t = simTime) {
+  const li = document.createElement('li');
+  li.className = cls;
+  const ts = document.createElement('span');
+  ts.className = 't'; ts.textContent = t.toFixed(2) + 's';
+  li.append(ts, text);
+  logEl.prepend(li);
+  while (logEl.children.length > 150) logEl.lastChild.remove();
+}
+function segValue(id) { return Number($(id).querySelector('button.on').dataset.v); }
+function wireSeg(id) {
+  $(id).addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (b) $(id).querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+  });
+}
+['lin-seg', 'rot-seg', 'tap-seg'].forEach(wireSeg);
+
+/* ================= cameras ================= */
+let mainCam = 'overview';
+function pump(img, urlOf, minInterval) {      // keep an <img> fed with fresh JPEG snapshots
+  let prev = null;
+  (async function loop() {
+    for (;;) {
+      const t0 = performance.now();
+      try {
+        const r = await fetch(urlOf(), { cache: 'no-store' });
+        if (r.ok) {
+          const url = URL.createObjectURL(await r.blob());
+          img.src = url;
+          if (prev) URL.revokeObjectURL(prev);
+          prev = url;
+        }
+      } catch (e) { await new Promise(r => setTimeout(r, 500)); }
+      await new Promise(r => setTimeout(r, Math.max(0, minInterval - (performance.now() - t0))));
+    }
+  })();
+}
+function selectCam(name) {
+  mainCam = name;
+  $('cam-seg').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.cam === name));
+  $('free-ctl').classList.toggle('show', name === 'free');
+  $('view-label').textContent = CAM_LABEL[name] + ' · ' + name + (name === 'free' ? ' · drag to orbit, scroll to zoom' : '');
+  $('view').style.cursor = name === 'free' ? 'grab' : 'default';
+}
+for (const [name, label] of CAMS) {
+  const b = document.createElement('button');
+  b.dataset.cam = name; b.id = 'cam-' + name; b.textContent = label;
+  b.setAttribute('aria-label', 'Camera: ' + name);
+  b.addEventListener('click', () => selectCam(name));
+  $('cam-seg').appendChild(b);
+}
+for (const name of ['top', 'track_L', 'track_R']) {
+  const card = document.createElement('div');
+  card.className = 'card thumb'; card.id = 'thumb-' + name;
+  card.setAttribute('role', 'button'); card.setAttribute('aria-label', 'Show camera ' + name + ' in the main view');
+  const img = document.createElement('img'); img.alt = name + ' camera';
+  const cap = document.createElement('div'); cap.textContent = CAM_LABEL[name] + ' · ' + name;
+  card.append(img, cap);
+  card.addEventListener('click', () => selectCam(name));
+  $('thumbs').appendChild(card);
+  pump(img, () => `/camera/${name}.jpg?w=480&h=272`, 220);
+}
+pump($('view'), () => `/camera/${mainCam}.jpg?w=960&h=544`, 45);
+selectCam('overview');
+const freeCam = body => post('/api/camera/free', body);
+$('free-left').addEventListener('click', () => freeCam({ d_azimuth: -15 }));
+$('free-right').addEventListener('click', () => freeCam({ d_azimuth: 15 }));
+$('free-up').addEventListener('click', () => freeCam({ d_elevation: -8 }));
+$('free-down').addEventListener('click', () => freeCam({ d_elevation: 8 }));
+$('free-in').addEventListener('click', () => freeCam({ zoom: 1.25 }));
+$('free-out').addEventListener('click', () => freeCam({ zoom: 0.8 }));
+let drag = null, dragBusy = false;
+$('view').addEventListener('pointerdown', e => { if (mainCam === 'free') { drag = [e.clientX, e.clientY]; $('view').setPointerCapture(e.pointerId); } });
+$('view').addEventListener('pointermove', async e => {
+  if (!drag || dragBusy) return;
+  const dx = e.clientX - drag[0], dy = e.clientY - drag[1];
+  if (Math.abs(dx) + Math.abs(dy) < 3) return;
+  drag = [e.clientX, e.clientY]; dragBusy = true;
+  await freeCam({ d_azimuth: -dx * 0.4, d_elevation: -dy * 0.3 });
+  dragBusy = false;
+});
+$('view').addEventListener('pointerup', () => { drag = null; });
+$('view').addEventListener('wheel', e => { if (mainCam === 'free') { e.preventDefault(); freeCam({ zoom: e.deltaY < 0 ? 1.1 : 0.9 }); } }, { passive: false });
+
+/* ================= arm + hand panels ================= */
+const JOG = [['x', -1, 'X−', 'left'], ['y', 1, 'Y+', 'fwd'], ['z', 1, 'Z+', 'up'], ['x', 1, 'X+', 'right'], ['y', -1, 'Y−', 'back'], ['z', -1, 'Z−', 'down']];
+const ROT = [['rx', -1, 'Rx−', 'tips ↓'], ['ry', -1, 'Ry−', 'roll L'], ['rz', 1, 'Rz+', 'yaw L'], ['rx', 1, 'Rx+', 'tips ↑'], ['ry', 1, 'Ry+', 'roll R'], ['rz', -1, 'Rz−', 'yaw R']];
+const pressed = { L: {}, R: {} }, lifted = { L: {}, R: {} };
+function buildArm(s) {
+  const el = document.createElement('section');
+  el.className = 'card arm'; el.id = 'arm-' + s;
+  el.setAttribute('aria-label', `${SIDE_EN[s]} arm and hand controls`);
+  const sign = d => (d > 0 ? 'plus' : 'minus');
+  el.innerHTML = `
+    <div class="arm-head"><h2>${SIDE_EN[s]} arm + hand (${s})</h2><span class="st" id="${s}-st">idle</span></div>
+    <div class="pose mono" id="${s}-pose" aria-label="${SIDE_EN[s]} end-effector pose">—</div>
+    <p class="sub">End-effector translation (world frame)</p>
+    <div class="jog">${JOG.map(([ax, d, lab, hint]) =>
+      `<button id="${s}-${ax}-${sign(d)}" data-ax="${ax}" data-d="${d}" aria-label="${SIDE_EN[s]} end effector: move ${lab}"><b>${lab}</b><span>${hint}</span></button>`).join('')}</div>
+    <p class="sub">End-effector rotation (about world axes)</p>
+    <div class="jog">${ROT.map(([ax, d, lab, hint]) =>
+      `<button id="${s}-${ax}-${sign(d)}" data-rot="${ax}" data-d="${d}" aria-label="${SIDE_EN[s]} end effector: rotate ${lab}"><b>${lab}</b><span>${hint}</span></button>`).join('')}</div>
+    <p class="sub">Fingers · key under tip · height</p>
+    <div class="fingers">${FINGERS.map(([f, label]) => `
+      <span class="fn">${label}</span><span class="fk mono" id="${s}-${f}-key">—</span>
+      <button id="${s}-${f}-lift" aria-pressed="false" aria-label="${SIDE_EN[s]} ${f} finger: lift clear of the keys (toggle; highlighted while lifted)" title="Toggle: highlighted while lifted">Lift</button>
+      <button id="${s}-${f}-press" aria-pressed="false" aria-label="${SIDE_EN[s]} ${f} finger: hold the key down (toggle; highlighted while pressed)" title="Toggle: highlighted while pressed">Press</button>
+      <button class="tap" id="${s}-${f}-tap" aria-label="${SIDE_EN[s]} ${f} finger: tap">Tap</button>`).join('')}</div>
+    <div class="presets">
+      <button id="${s}-preset-ready" aria-label="${SIDE_EN[s]} hand preset: piano ready pose">Ready</button>
+      <button id="${s}-preset-open" aria-label="${SIDE_EN[s]} hand preset: open">Open</button>
+      <button id="${s}-preset-fist" aria-label="${SIDE_EN[s]} hand preset: fist">Fist</button>
+      <button id="${s}-home" aria-label="${SIDE_EN[s]} arm: return to home pose">Home</button>
+      <button id="${s}-stop" aria-label="${SIDE_EN[s]} arm: stop moving">Stop</button>
+    </div>`;
+  $('arms').appendChild(el);
+  el.querySelectorAll('button[data-ax]').forEach(b => b.addEventListener('click', () =>
+    post(`/api/arm/${s}/move`, { ['d' + b.dataset.ax]: Number(b.dataset.d) * segValue('lin-seg') })));
+  el.querySelectorAll('button[data-rot]').forEach(b => b.addEventListener('click', () =>
+    post(`/api/arm/${s}/move`, { ['d' + b.dataset.rot]: Number(b.dataset.d) * segValue('rot-seg') })));
+  for (const [f] of FINGERS) {
+    $(`${s}-${f}-lift`).addEventListener('click', () =>
+      post(`/api/hand/${s}/finger`, { finger: f, action: lifted[s][f] ? 'release' : 'lift' }));
+    $(`${s}-${f}-press`).addEventListener('click', () =>
+      post(`/api/hand/${s}/finger`, { finger: f, action: pressed[s][f] ? 'release' : 'press' }));
+    $(`${s}-${f}-tap`).addEventListener('click', () =>
+      post(`/api/hand/${s}/finger`, { finger: f, action: 'tap', duration_ms: segValue('tap-seg') }));
+  }
+  for (const p of ['ready', 'open', 'fist']) $(`${s}-preset-${p}`).addEventListener('click', () => post(`/api/hand/${s}/preset`, { name: p }));
+  $(`${s}-home`).addEventListener('click', () => post(`/api/arm/${s}/home`));
+  $(`${s}-stop`).addEventListener('click', () => post(`/api/arm/${s}/stop`));
+}
+SIDES.forEach(buildArm);
+
+/* ================= joint sliders ================= */
+const sliderBusy = {};
+async function buildJoints() {
+  let info;
+  try { info = await (await fetch('/api/info')).json(); } catch (e) { setTimeout(buildJoints, 1000); return; }
+  for (const s of SIDES) {
+    const box = document.createElement('div');
+    box.innerHTML = `<h3 style="margin-bottom:6px;color:var(--${s})">${SIDE_EN[s]} hand (${s})</h3><div class="jgrid">${HAND_JOINTS.map(n => {
+      const [lo, hi] = info.hand_joints[n];
+      return `<label><span><b>${n}</b> <span class="mono" id="${s}-j-${n}-v"></span></span>
+        <input type="range" id="${s}-j-${n}" min="${lo}" max="${hi}" step="0.01" aria-label="${SIDE_EN[s]} hand joint ${n} target, radians (${lo} to ${hi})"></label>`;
+    }).join('')}</div>`;
+    $('joints').appendChild(box);
+    for (const n of HAND_JOINTS) {
+      const inp = $(`${s}-j-${n}`);
+      let pending = null, sending = false;
+      const flush = async () => {
+        if (sending || pending == null) return;
+        sending = true;
+        const v = pending; pending = null;
+        await post(`/api/hand/${s}/joints`, { targets: { [n]: v } });
+        sending = false; flush();
+      };
+      inp.addEventListener('input', () => { sliderBusy[s + n] = performance.now(); pending = Number(inp.value); $(`${s}-j-${n}-v`).textContent = inp.value; flush(); });
+    }
+  }
+}
+buildJoints();
+
+/* ================= state polling ================= */
+const f1 = v => (v * 1000).toFixed(1).padStart(7, ' ');
+const d1 = v => v.toFixed(1).padStart(6, ' ');
+function render(st) {
+  simTime = st.time;
+  const pill = $('sim-pill');
+  pill.className = 'pill ok mono'; pill.textContent = `sim t = ${st.time.toFixed(1)} s`;
+  for (const s of SIDES) {
+    const a = st.arms[s], h = st.hands[s];
+    $(`${s}-pose`).innerHTML =
+      `<i>mm&nbsp;</i> X${f1(a.ee_pos[0])} Y${f1(a.ee_pos[1])} Z${f1(a.ee_pos[2])}<br><i>deg</i> Rx${d1(a.ee_rot_deg[0])} Ry${d1(a.ee_rot_deg[1])} Rz${d1(a.ee_rot_deg[2])}`;
+    const st_ = $(`${s}-st`);
+    st_.textContent = a.moving ? 'moving' : 'idle'; st_.classList.toggle('moving', a.moving);
+    st_.dataset.moving = a.moving ? '1' : '0';
+    for (const [f] of FINGERS) {
+      const fi = h.fingers[f], el = $(`${s}-${f}-key`);
+      el.innerHTML = fi.over_key ? `<b>${fi.over_key}</b> ${fi.height_mm.toFixed(0)}mm` : 'off keys';
+      el.dataset.key = fi.over_key || '';
+      const down = fi.flex > 0.5, btn = $(`${s}-${f}-press`);
+      pressed[s][f] = down;
+      btn.classList.toggle('on', down);
+      btn.setAttribute('aria-pressed', down ? 'true' : 'false');
+      const up = fi.flex < -0.5, lb = $(`${s}-${f}-lift`);
+      lifted[s][f] = up;
+      lb.classList.toggle('on', up);
+      lb.setAttribute('aria-pressed', up ? 'true' : 'false');
+    }
+    for (const n of HAND_JOINTS) {
+      const inp = $(`${s}-j-${n}`);
+      if (!inp || performance.now() - (sliderBusy[s + n] || 0) < 800) continue;
+      inp.value = h.targets[n];
+      $(`${s}-j-${n}-v`).textContent = h.targets[n].toFixed(2);
+    }
+  }
+}
+(async function poll() {
+  for (;;) {
+    try { render(await (await fetch('/api/state', { cache: 'no-store' })).json()); }
+    catch (e) { const p = $('sim-pill'); p.className = 'pill off mono'; p.textContent = 'disconnected'; }
+    await new Promise(r => setTimeout(r, 120));
+  }
+})();
+
+/* ================= key events -> sound ================= */
+const notes = [];
+function renderNotes() {
+  const box = $('notes');
+  box.textContent = '';
+  for (const n of notes.slice(-22)) {
+    const c = document.createElement('span');
+    c.className = 'chip'; c.textContent = n;
+    box.appendChild(c);
+  }
+  box.dataset.notes = notes.join(' ');
+}
+function connectEvents() {
+  const es = new EventSource('/api/events');
+  es.onmessage = m => {
+    const e = JSON.parse(m.data);
+    if (e.type === 'key_on') {
+      Synth.noteOn(e.midi, e.velocity / 127);
+      notes.push(e.name); renderNotes();
+      log(`♪ ${e.name} down · ${e.hz.toFixed(2)} Hz · velocity ${e.velocity}`, 'on', e.t);
+    } else if (e.type === 'key_off') {
+      Synth.noteOff(e.midi);
+      log(`  ${e.name} up`, 'sys', e.t);
+    } else if (e.type === 'reset') {
+      Synth.allOff();
+      log('simulation reset', 'sys', e.t);
+    }
+  };
+}
+connectEvents();
+
+['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, () => Synth.unlock(), { capture: true }));
+$('volume').addEventListener('input', e => Synth.setVolume(e.target.value / 100));
+$('reset').addEventListener('click', () => post('/api/reset'));
+$('clear-log').addEventListener('click', () => { notes.length = 0; renderNotes(); logEl.textContent = ''; });
+log('Connected. Jog a hand over the target keys, then Tap a finger.', 'sys', 0);
+})();
+</script>
+</body>
+</html>

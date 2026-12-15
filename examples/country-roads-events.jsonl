@@ -1,0 +1,117 @@
+{"type": "reset", "seq": 241, "t": 0.0}
+{"type": "key_on", "midi": 72, "name": "C5", "hz": 523.251, "velocity": 72, "key_speed": 0.226, "seq": 242, "t": 1.796}
+{"type": "key_off", "midi": 72, "name": "C5", "seq": 243, "t": 2.07}
+{"type": "key_on", "midi": 74, "name": "D5", "hz": 587.33, "velocity": 84, "key_speed": 0.289, "seq": 244, "t": 2.122}
+{"type": "key_off", "midi": 74, "name": "D5", "seq": 245, "t": 2.408}
+{"type": "key_on", "midi": 76, "name": "E5", "hz": 659.255, "velocity": 86, "key_speed": 0.296, "seq": 246, "t": 2.464}
+{"type": "key_off", "midi": 76, "name": "E5", "seq": 247, "t": 4.412}
+{"type": "key_on", "midi": 76, "name": "E5", "hz": 659.255, "velocity": 67, "key_speed": 0.195, "seq": 248, "t": 4.488}
+{"type": "key_off", "midi": 76, "name": "E5", "seq": 249, "t": 4.664}
+{"type": "key_on", "midi": 74, "name": "D5", "hz": 587.33, "velocity": 85, "key_speed": 0.291, "seq": 250, "t": 4.684}
+{"type": "key_off", "midi": 74, "name": "D5", "seq": 251, "t": 4.832}
+{"type": "key_on", "midi": 72, "name": "C5", "hz": 523.251, "velocity": 73, "key_speed": 0.228, "seq": 252, "t": 4.852}
+{"type": "key_off", "midi": 72, "name": "C5", "seq": 253, "t": 5.116}
+{"type": "key_on", "midi": 74, "name": "D5", "hz": 587.33, "velocity": 83, "key_speed": 0.282, "seq": 254, "t": 5.204}
+{"type": "key_off", "midi": 74, "name": "D5", "seq": 255, "t": 7.194}
+{"type": "key_on", "midi": 76, "name": "E5", "hz": 659.255, "velocity": 86, "key_speed": 0.3, "seq": 256, "t": 7.246}
+{"type": "key_off", "midi": 76, "name": "E5", "seq": 257, "t": 7.552}
+{"type": "key_on", "midi": 74, "name": "D5", "hz": 587.33, "velocity": 88, "key_speed": 0.308, "seq": 258, "t": 7.564}
+{"type": "key_off", "midi": 74, "name": "D5", "seq": 259, "t": 7.852}
+{"type": "key_on", "midi": 72, "name": "C5", "hz": 523.251, "velocity": 74, "key_speed": 0.235, "seq": 260, "t": 7.93}
+{"type": "key_off", "midi": 72, "name": "C5", "seq": 261, "t": 9.31}
+{"type": "key_on", "midi": 76, "name": "E5", "hz": 659.255, "velocity": 82, "key_speed": 0.276, "seq": 262, "t": 9.978}
+{"type": "key_off", "midi": 76, "name": "E5", "seq": 263, "t": 10.266}
+{"type": "key_on", "midi": 79, "name": "G5", "hz": 783.991, "velocity": 86, "key_speed": 0.297, "seq": 264, "t": 10.322}
+{"type": "key_off", "midi": 79, "name": "G5", "seq": 265, "t": 10.604}
+{"type": "key_on", "midi": 81, "name": "A5", "hz": 880.0, "velocity": 86, "key_speed": 0.296, "seq": 266, "t": 10.64}
+{"type": "key_off", "midi": 81, "name": "A5", "seq": 267, "t": 12.554}
+{"type": "key_on", "midi": 81, "name": "A5", "hz": 880.0, "velocity": 77, "key_speed": 0.25, "seq": 268, "t": 12.702}
+{"type": "key_off", "midi": 81, "name": "A5", "seq": 269, "t": 12.918}
+{"type": "key_on", "midi": 81, "name": "A5", "hz": 880.0, "velocity": 77, "key_speed": 0.252, "seq": 270, "t": 13.022}
+{"type": "key_off", "midi": 81, "name": "A5", "seq": 271, "t": 13.308}
+{"type": "key_on", "midi": 79, "name": "G5", "hz": 783.991, "velocity": 85, "key_speed": 0.29, "seq": 272, "t": 13.378}
+{"type": "key_off", "midi": 79, "name": "G5", "seq": 273, "t": 13.664}
+{"type": "key_on", "midi": 76, "name": "E5", "hz": 659.255, "velocity": 83, "key_speed": 0.283, "seq": 274, "t": 13.728}
+{"type": "key_off", "midi": 76, "name": "E5", "seq": 275, "t": 14.774}
+{"type": "key_on", "midi": 76, "name": "E5", "hz": 659.255, "velocity": 82, "key_speed": 0.278, "seq": 276, "t": 15.414}
+{"type": "key_off", "midi": 76, "name": "E5", "seq": 277, "t": 15.582}
+{"type": "key_on", "midi": 74, "name": "D5", "hz": 587.33, "velocity": 84, "key_speed": 0.289, "seq": 278, "t": 15.602}
+{"type": "key_off", "midi": 74, "name": "D5", "seq": 279, "t": 15.748}
+{"type": "key_on", "midi": 72, "name": "C5", "hz": 523.251, "velocity": 75, "key_speed": 0.239, "seq": 280, "t": 15.77}
+{"type": "key_off", "midi": 72, "name": "C5", "seq": 281, "t": 16.034}
+{"type": "key_on", "midi": 74, "name": "D5", "hz": 587.33, "velocity": 83, "key_speed": 0.283, "seq": 282, "t": 16.112}
+{"type": "key_off", "midi": 74, "name": "D5", "seq": 283, "t": 16.398}
+{"type": "key_on", "midi": 76, "name": "E5", "hz": 659.255, "velocity": 86, "key_speed": 0.298, "seq": 284, "t": 16.448}
+{"type": "key_off", "midi": 76, "name": "E5", "seq": 285, "t": 18.054}
+{"type": "key_on", "midi": 76, "name": "E5", "hz": 659.255, "velocity": 74, "key_speed": 0.236, "seq": 286, "t": 18.148}
+{"type": "key_on", "midi": 74, "name": "D5", "hz": 587.33, "velocity": 92, "key_speed": 0.331, "seq": 287, "t": 18.316}
+{"type": "key_off", "midi": 76, "name": "E5", "seq": 288, "t": 18.318}
+{"type": "key_off", "midi": 74, "name": "D5", "seq": 289, "t": 18.46}
+{"type": "key_on", "midi": 72, "name": "C5", "hz": 523.251, "velocity": 73, "key_speed": 0.231, "seq": 290, "t": 18.478}
+{"type": "key_off", "midi": 72, "name": "C5", "seq": 291, "t": 18.674}
+{"type": "key_on", "midi": 72, "name": "C5", "hz": 523.251, "velocity": 71, "key_speed": 0.218, "seq": 292, "t": 18.848}
+{"type": "key_off", "midi": 72, "name": "C5", "seq": 293, "t": 20.746}
+{"type": "key_on", "midi": 72, "name": "C5", "hz": 523.251, "velocity": 62, "key_speed": 0.169, "seq": 294, "t": 20.878}
+{"type": "key_off", "midi": 72, "name": "C5", "seq": 295, "t": 21.132}
+{"type": "key_on", "midi": 74, "name": "D5", "hz": 587.33, "velocity": 83, "key_speed": 0.283, "seq": 296, "t": 21.226}
+{"type": "key_off", "midi": 74, "name": "D5", "seq": 297, "t": 21.514}
+{"type": "key_on", "midi": 72, "name": "C5", "hz": 523.251, "velocity": 80, "key_speed": 0.264, "seq": 298, "t": 21.558}
+{"type": "key_off", "midi": 72, "name": "C5", "seq": 299, "t": 23.216}
+{"type": "key_on", "midi": 72, "name": "C5", "hz": 523.251, "velocity": 72, "key_speed": 0.223, "seq": 300, "t": 24.98}
+{"type": "key_off", "midi": 72, "name": "C5", "seq": 301, "t": 25.254}
+{"type": "key_on", "midi": 74, "name": "D5", "hz": 587.33, "velocity": 85, "key_speed": 0.291, "seq": 302, "t": 25.302}
+{"type": "key_off", "midi": 74, "name": "D5", "seq": 303, "t": 25.588}
+{"type": "key_on", "midi": 76, "name": "E5", "hz": 659.255, "velocity": 86, "key_speed": 0.297, "seq": 304, "t": 25.648}
+{"type": "key_off", "midi": 76, "name": "E5", "seq": 305, "t": 27.596}
+{"type": "key_on", "midi": 76, "name": "E5", "hz": 659.255, "velocity": 75, "key_speed": 0.237, "seq": 306, "t": 27.692}
+{"type": "key_off", "midi": 76, "name": "E5", "seq": 307, "t": 27.864}
+{"type": "key_on", "midi": 74, "name": "D5", "hz": 587.33, "velocity": 91, "key_speed": 0.321, "seq": 308, "t": 27.866}
+{"type": "key_off", "midi": 74, "name": "D5", "seq": 309, "t": 28.012}
+{"type": "key_on", "midi": 72, "name": "C5", "hz": 523.251, "velocity": 75, "key_speed": 0.239, "seq": 310, "t": 28.038}
+{"type": "key_off", "midi": 72, "name": "C5", "seq": 311, "t": 28.306}
+{"type": "key_on", "midi": 74, "name": "D5", "hz": 587.33, "velocity": 83, "key_speed": 0.282, "seq": 312, "t": 28.388}
+{"type": "key_off", "midi": 74, "name": "D5", "seq": 313, "t": 30.378}
+{"type": "key_on", "midi": 76, "name": "E5", "hz": 659.255, "velocity": 88, "key_speed": 0.309, "seq": 314, "t": 30.422}
+{"type": "key_off", "midi": 76, "name": "E5", "seq": 315, "t": 30.728}
+{"type": "key_on", "midi": 74, "name": "D5", "hz": 587.33, "velocity": 83, "key_speed": 0.283, "seq": 316, "t": 30.77}
+{"type": "key_off", "midi": 74, "name": "D5", "seq": 317, "t": 31.058}
+{"type": "key_on", "midi": 72, "name": "C5", "hz": 523.251, "velocity": 76, "key_speed": 0.245, "seq": 318, "t": 31.11}
+{"type": "key_off", "midi": 72, "name": "C5", "seq": 319, "t": 32.486}
+{"type": "key_on", "midi": 76, "name": "E5", "hz": 659.255, "velocity": 82, "key_speed": 0.276, "seq": 320, "t": 33.13}
+{"type": "key_off", "midi": 76, "name": "E5", "seq": 321, "t": 33.414}
+{"type": "key_on", "midi": 79, "name": "G5", "hz": 783.991, "velocity": 82, "key_speed": 0.278, "seq": 322, "t": 33.5}
+{"type": "key_off", "midi": 79, "name": "G5", "seq": 323, "t": 33.788}
+{"type": "key_on", "midi": 81, "name": "A5", "hz": 880.0, "velocity": 86, "key_speed": 0.296, "seq": 324, "t": 33.824}
+{"type": "key_off", "midi": 81, "name": "A5", "seq": 325, "t": 35.738}
+{"type": "key_on", "midi": 81, "name": "A5", "hz": 880.0, "velocity": 77, "key_speed": 0.25, "seq": 326, "t": 35.882}
+{"type": "key_off", "midi": 81, "name": "A5", "seq": 327, "t": 36.098}
+{"type": "key_on", "midi": 81, "name": "A5", "hz": 880.0, "velocity": 78, "key_speed": 0.254, "seq": 328, "t": 36.198}
+{"type": "key_off", "midi": 81, "name": "A5", "seq": 329, "t": 36.488}
+{"type": "key_on", "midi": 79, "name": "G5", "hz": 783.991, "velocity": 84, "key_speed": 0.289, "seq": 330, "t": 36.554}
+{"type": "key_off", "midi": 79, "name": "G5", "seq": 331, "t": 36.84}
+{"type": "key_on", "midi": 76, "name": "E5", "hz": 659.255, "velocity": 83, "key_speed": 0.283, "seq": 332, "t": 36.91}
+{"type": "key_off", "midi": 76, "name": "E5", "seq": 333, "t": 37.958}
+{"type": "key_on", "midi": 76, "name": "E5", "hz": 659.255, "velocity": 82, "key_speed": 0.278, "seq": 334, "t": 38.59}
+{"type": "key_off", "midi": 76, "name": "E5", "seq": 335, "t": 38.758}
+{"type": "key_on", "midi": 74, "name": "D5", "hz": 587.33, "velocity": 84, "key_speed": 0.288, "seq": 336, "t": 38.782}
+{"type": "key_off", "midi": 74, "name": "D5", "seq": 337, "t": 38.928}
+{"type": "key_on", "midi": 72, "name": "C5", "hz": 523.251, "velocity": 75, "key_speed": 0.238, "seq": 338, "t": 38.95}
+{"type": "key_off", "midi": 72, "name": "C5", "seq": 339, "t": 39.214}
+{"type": "key_on", "midi": 74, "name": "D5", "hz": 587.33, "velocity": 83, "key_speed": 0.283, "seq": 340, "t": 39.296}
+{"type": "key_off", "midi": 74, "name": "D5", "seq": 341, "t": 39.578}
+{"type": "key_on", "midi": 76, "name": "E5", "hz": 659.255, "velocity": 86, "key_speed": 0.296, "seq": 342, "t": 39.632}
+{"type": "key_off", "midi": 76, "name": "E5", "seq": 343, "t": 41.234}
+{"type": "key_on", "midi": 76, "name": "E5", "hz": 659.255, "velocity": 75, "key_speed": 0.238, "seq": 344, "t": 41.328}
+{"type": "key_on", "midi": 74, "name": "D5", "hz": 587.33, "velocity": 92, "key_speed": 0.329, "seq": 345, "t": 41.5}
+{"type": "key_off", "midi": 76, "name": "E5", "seq": 346, "t": 41.502}
+{"type": "key_off", "midi": 74, "name": "D5", "seq": 347, "t": 41.64}
+{"type": "key_on", "midi": 72, "name": "C5", "hz": 523.251, "velocity": 74, "key_speed": 0.236, "seq": 348, "t": 41.662}
+{"type": "key_off", "midi": 72, "name": "C5", "seq": 349, "t": 41.858}
+{"type": "key_on", "midi": 72, "name": "C5", "hz": 523.251, "velocity": 71, "key_speed": 0.217, "seq": 350, "t": 42.028}
+{"type": "key_off", "midi": 72, "name": "C5", "seq": 351, "t": 43.924}
+{"type": "key_on", "midi": 72, "name": "C5", "hz": 523.251, "velocity": 61, "key_speed": 0.167, "seq": 352, "t": 44.052}
+{"type": "key_off", "midi": 72, "name": "C5", "seq": 353, "t": 44.31}
+{"type": "key_on", "midi": 74, "name": "D5", "hz": 587.33, "velocity": 83, "key_speed": 0.282, "seq": 354, "t": 44.406}
+{"type": "key_off", "midi": 74, "name": "D5", "seq": 355, "t": 44.694}
+{"type": "key_on", "midi": 72, "name": "C5", "hz": 523.251, "velocity": 78, "key_speed": 0.254, "seq": 356, "t": 44.734}
+{"type": "key_off", "midi": 72, "name": "C5", "seq": 357, "t": 46.392}
